@@ -31,16 +31,18 @@ class model(torch.nn.Module):
         batch_first=True
         )
         self.encoderLayerWrap = nn.TransformerEncoder(self.encoder_layer, num_layers=3)
-    def linearLayer(self, dim = 512, batch = 32, hidden_dim = 64 , output_dim = ):
+    def linearLayer(self, dim = 512, batch = 32, hidden_dim = 64 ):
         self.fc1 = nn.Linear(dim, hidden_dim)
         self.activation = nn.swiglu()
         self.fc2 = nn.Linear(hidden_dim, dim)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.PEmbed(x)
-        x = self.encoderLayerWrap
-        x = self.linearLayer(self)
+        x = self.encoderLayerWrap(x)
+        x = self.linearLayer(self, x)
         x = torch.flatten(x, start_dim = 1)
+    
+        return x
     
 
     
