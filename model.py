@@ -7,7 +7,7 @@ import torch.nn.functional as F
 
 class model(torch.nn.Module):
     def __init__(self,
-                in_channels = 256, 
+                in_channels = 2, 
                 dim = 512, 
                 patchsize = 16,batch = 32): 
         self.PEmbed = nn.Conv2d(
@@ -30,6 +30,7 @@ class model(torch.nn.Module):
         n_heads=4, 
         batch_first=True
         )
+        self.encoderLayerWrap = nn.TransformerEncoder(self.encoder_layer, num_layers=3)
     def linearLayer(self, dim = 512, batch = 32, hidden_dim = 64 , output_dim = ):
         self.fc1 = nn.Linear(dim, hidden_dim)
         self.activation = nn.swiglu()
@@ -37,10 +38,9 @@ class model(torch.nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.PEmbed(x)
-        x = self.encoder_layer
-        x = self.encoder_layer
-        x = self.encoder_layer
+        x = self.encoderLayerWrap
         x = self.linearLayer(self)
-        x = torch.flatten(x, )
+        x = torch.flatten(x, start_dim = 1)
+    
 
     
