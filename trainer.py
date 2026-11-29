@@ -23,7 +23,7 @@ class trainer:
             raise ValueError(f"Unknown Mode: {self.mode}")
         self.data_loader = torch.utils.data.DataLoader(dataset= train_data,batch_size = cfg["training"]["batch_size"], shuffle = True )
         #gets random batches of training 
-    def train(self, num_epochs, ):          
+    def train(self, num_epochs):          
        
         for epoch in range(num_epochs): #for each epoch
             self.network.train() #get model ready
@@ -37,5 +37,16 @@ class trainer:
                 self.global_step += 1 
             print(loss.item())
                 #train  
-    #def rollout(self, u_start, n_steps): 
+    def rollout(self, u_start, n_steps): 
+        window = u_start
+        predictions =[] #predictions that are then stacked and returned to be fed.
+        for i in range(n_steps):
+            frame = self.network(window) #roll out
+            predictions.append(frame) 
+            window = torch.stack([window[:,1], frame], dim=1) 
+            #add the previous frame and the current frame as the window that is used to generate roll outs.
+        final = torch.stack(predictions, dim = 1)    
+        return final
+    
+
 
