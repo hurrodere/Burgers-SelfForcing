@@ -39,6 +39,7 @@ except ValueError:
     print("deez")
 
 
+
 #test roll outs. 
 x = torch.rand(8, k, 512) #data with 2 prior steps 
 frames = trainerx.rollout(x, 5)  #generate 5 roll outs.
