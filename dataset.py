@@ -38,12 +38,32 @@ class dataset:
         # print(val.shape)
         # print(test.shape)
         return train, val, test
-
-
+def normalization( train, val, test):
+    tMean = np.mean(train)
+    tSD = np.std(train)
+    t = (train - tMean)/ tSD
+    v = (val - tMean) / tSD
+    te = (test- tMean) / tSD
+    
+    return t, v , te, tMean, tSD
+    
+    
 #test the data set(u, train, val, test) shapes
 d = dataset()
 u = d.load_data()
-d.split_data(u, 0)
+train, val, test = d.split_data(u, 0)
+fake_train = np.array([0., 2.])
+fake_val = np.array([10., 12.])
+normalization(train = take_train, val = fake_val, test = fake_val) #checking normalization. 
 #check if any data is NaN or inf 
 # print(np.isnan(u).any())
 # print(np.isinf(u).any())
+
+
+#Actual fitting data. 
+train_n, val_n, test_n, mean, sd = normalization(train = train, val = val, test = test)
+
+print("Mean:", mean)
+print("Standard dev: " , sd)
+print("Training stats:", train_n.mean(), train_n.std())
+print("Validation stats: ", val_n.mean(), val_n.std())
