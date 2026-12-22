@@ -23,15 +23,14 @@ class trainer:
             raise ValueError(f"Unknown Mode: {self.mode}")
         self.data_loader = torch.utils.data.DataLoader(dataset= train_data,batch_size = cfg["training"]["batch_size"], shuffle = True )
         #gets random batches of training 
-    def train(self, num_epochs):          
+    def train(self, num_epochs):    
        
         for epoch in range(num_epochs): #for each epoch
             self.network.train() #get model ready
             for x, y in self.data_loader: #for every data input and label in the random batch 
                 x, y = x.to(self.device), y.to(self.device)  #send them to the device
                 self.optimizer.zero_grad()
-                outputs = self.network(x)
-                loss = self.criterion(outputs, y)
+                loss = self.compute_loss(x, y)
                 loss.backward()
                 self.optimizer.step()
                 self.global_step += 1 
@@ -48,5 +47,14 @@ class trainer:
         final = torch.stack(predictions, dim = 1)    
         return final
     
+    def compute_loss(self, inputs, targets): 
+        if self.mode == "tf":
+            targets = targets[:,0]
+            outputs = self.network(inputs)
+            loss = self.criterion(outputs, targets)
+        elif self.mode == "sf":
+            outputs = self.rollout(inputs, self.K)
+            loss = self.criterion(outputs, targets)
+        return loss
 
 

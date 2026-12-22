@@ -18,7 +18,7 @@ assert out.shape == (8, 512)
 
 #test  shape of  trainer
 x = torch.rand(8 , k, 512)
-y = torch.rand(8,512)
+y = torch.rand(8, k ,512)
 fakedata = torch.utils.data.TensorDataset(x,y)
 n_val = 3
 val_data = torch.rand(n_val, 101, 512)
@@ -73,3 +73,22 @@ trainerx.network = fake_network
 frames = trainerx.rollout(start, 3)     #rolls out 3 frames    
 print(frames[0,:,0]) #prints [3,4,5] which are each timestep after 1 and 2: confirms the window slides correctly 
 
+
+#compute loss test. 
+K =2 
+N= 4
+x = torch.rand(N, 2, 512)
+y = torch.rand(N, K, 512)
+print(x.shape, y.shape)
+loss = trainerx.compute_loss(x, y)
+print(loss)
+
+trainer_sf = trainer(train_data= fakedata, val_data = val_data, cfg = cfg, K=2, mode="sf")
+#Scalar loss check 
+loss = trainer_sf.compute_loss(x, y)
+print(loss.shape)   # torch.Size([]) means a single number
+
+#gradient check 
+loss.backward()
+for name, p in trainer_sf.network.named_parameters():
+    print(name, p.grad is not None)
