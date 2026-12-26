@@ -4,9 +4,10 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from borgerModel import model
+import wandb
 
 class trainer: 
-    def __init__(self,train_data, val_data, cfg, K, mode ):
+    def __init__(self,train_data, val_data, cfg, K, mode, mean, sd):
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         n_x = train_data[0][0].shape[-1]
         self.network = model(in_channels = 2, n_x = n_x)
@@ -15,6 +16,8 @@ class trainer:
         self.cfg = cfg #config
         self.K  = K #roll out length
         self.val_data = val_data 
+        self.mean = mean
+        self.sd = sd
         self.criterion = nn.MSELoss()
         #loss function
         self.global_step = 0
@@ -25,9 +28,17 @@ class trainer:
         self.data_loader = torch.utils.data.DataLoader(dataset= train_data,batch_size = cfg["training"]["batch_size"], shuffle = True )
         #gets random batches of training 
     def train(self, num_epochs):    
-       
+        best = float("inf")
+        wandb.init(project="Burgers-SelfForcing", name=self.mode, config=self.cfg)
         for epoch in range(num_epochs): #for each epoch
+            #initiate wandb
+
+
+            total= 0 
             self.network.train() #get model ready
+
+            #train 
+
             for x, y in self.data_loader: #for every data input and label in the random batch 
                 x, y = x.to(self.device), y.to(self.device)  #send them to the device
                 self.optimizer.zero_grad()
@@ -35,8 +46,42 @@ class trainer:
                 loss.backward()
                 self.optimizer.step()
                 self.global_step += 1 
-            print(loss.item())
-                #train  
+                total = total + loss.item() 
+            # print(total / len(self.data_loader))
+
+            #evaluate
+            errors = self.evaluate(self.mean, self.sd)
+            # print(errors) 
+            #weights and biases log
+            wandb.log({
+                "train_loss": total / len(self.data_loader),
+                "val_err_step1": errors[0].item(),
+                "val_err_step10": errors[9].item(),
+                "val_err_step50": errors[49].item(),
+                "val_err_step99": errors[98].item(),
+                "val_err_mean": errors.mean().item(),
+            }, step=self.global_step)
+
+            #save pathway for checkpoints 
+            checkpoint = {
+                "network": self.network.state_dict(),
+                "optimizer": self.optimizer.state_dict(),
+                "epoch": epoch,
+                "global_step": self.global_step,
+                "mean": float(self.mean),
+                "sd": float(self.sd),
+                "cfg": self.cfg,
+            }
+            torch.save(checkpoint, f"checkpoints/{self.mode}_last.pt")
+
+            #update with each current error 
+            current = errors.mean().item()
+            if current < best: 
+                best = current 
+                torch.save(checkpoint, f"checkpoints/{self.mode}_best.pt")
+
+        wandb.finish()
+
     def rollout(self, u_start, n_steps): 
         window = u_start
         predictions =[] #predictions that are then stacked and returned to be fed.
@@ -54,7 +99,7 @@ class trainer:
             outputs = self.network(inputs)
             loss = self.criterion(outputs, targets)
         elif self.mode == "sf":
-            outputs = self.rollout(inputs, self.K)
+            outputs = self.rollout(inputs, targets.shape[1])
             loss = self.criterion(outputs, targets)
         return loss
 

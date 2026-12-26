@@ -3,4 +3,4 @@ __pycache__/
 wandb/
 .DS_Store
 _pycache__/
-    
+checkpoints/
