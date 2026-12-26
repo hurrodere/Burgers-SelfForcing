@@ -8,9 +8,10 @@ from borgerModel import model
 class trainer: 
     def __init__(self,train_data, val_data, cfg, K, mode):
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.network = model(in_channels = 2)
+        n_x = train_data[0][0].shape[-1]
+        self.network = model(in_channels = 2, n_x = n_x)
         self.network = self.network.to(self.device)
-        self.optimizer = torch.optim.Adam(self.network.parameters(), lr= cfg["training"]["learning_rate"]    )
+        self.optimizer = torch.optim.Adam(self.network.parameters(), lr= cfg["training"]["learning_rate"])
         self.cfg = cfg #config
         self.K  = K #roll out length
         self.val_data = val_data 

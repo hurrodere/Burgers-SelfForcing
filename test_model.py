@@ -89,6 +89,8 @@ loss = trainer_sf.compute_loss(x, y)
 print(loss.shape)   # torch.Size([]) means a single number
 
 #gradient check 
+
 loss.backward()
 for name, p in trainer_sf.network.named_parameters():
     print(name, p.grad is not None)
+

@@ -6,7 +6,7 @@ import torch.nn.functional as F
 
 
 class model(torch.nn.Module):
-    def __init__(self,
+    def __init__(self,n_x,
                 in_channels = 2, 
                 dim = 64, 
                 patchsize = 16, hidden_dim = 216): 
@@ -20,7 +20,7 @@ class model(torch.nn.Module):
         self.fc1 = nn.Linear(dim, hidden_dim)
         self.activation = nn.GELU()
         self.fc2 = nn.Linear(hidden_dim, patchsize)
-        self.position = nn.Parameter(torch.randn(1, 512//patchsize, dim))
+        self.position = nn.Parameter(torch.randn(1, n_x//patchsize, dim))
     
      #only if you want to use a transformer then use  
     # self.transformer = nn.Transformer(
