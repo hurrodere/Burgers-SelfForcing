@@ -1,8 +1,7 @@
+import os 
 import numpy as np
-import pandas
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 from borgerModel import model
 import wandb
 
@@ -27,9 +26,10 @@ class trainer:
             raise ValueError(f"Unknown Mode: {self.mode}")
         self.data_loader = torch.utils.data.DataLoader(dataset= train_data,batch_size = cfg["training"]["batch_size"], shuffle = True )
         #gets random batches of training 
-    def train(self, num_epochs):    
+    def train(self, num_epochs, run_name):    
+        os.makedirs("checkpoints", exist_ok=True)
         best = float("inf")
-        wandb.init(project="Burgers-SelfForcing", name=self.mode, config=self.cfg)
+        wandb.init(project="Burgers-SelfForcing", name=run_name, config=self.cfg)
         for epoch in range(num_epochs): #for each epoch
             #initiate wandb
 
@@ -72,13 +72,13 @@ class trainer:
                 "sd": float(self.sd),
                 "cfg": self.cfg,
             }
-            torch.save(checkpoint, f"checkpoints/{self.mode}_last.pt")
+            torch.save(checkpoint, f"checkpoints/{run_name}_last.pt")
 
             #update with each current error 
             current = errors.mean().item()
             if current < best: 
                 best = current 
-                torch.save(checkpoint, f"checkpoints/{self.mode}_best.pt")
+                torch.save(checkpoint, f"checkpoints/{run_name}_best.pt")
 
         wandb.finish()
 
