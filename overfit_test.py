@@ -74,3 +74,6 @@ for i in range(300):
         print("sf(", i,  "): ",loss.item())
 
 #prints and fits to 8 examples: very low loss. 
+
+
+print(trainer_tf.evaluate(mean, sd).shape)

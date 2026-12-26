@@ -6,7 +6,7 @@ import torch.nn.functional as F
 from borgerModel import model
 
 class trainer: 
-    def __init__(self,train_data, val_data, cfg, K, mode):
+    def __init__(self,train_data, val_data, cfg, K, mode ):
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         n_x = train_data[0][0].shape[-1]
         self.network = model(in_channels = 2, n_x = n_x)
@@ -57,5 +57,26 @@ class trainer:
             outputs = self.rollout(inputs, self.K)
             loss = self.criterion(outputs, targets)
         return loss
+
+    def evaluate(self, mean, sd): 
+        self.network.eval() 
+        #set start frames and end frames 
+        start = self.val_data.u[:, :2]
+        truth = self.val_data.u[:, 2: 101]
+        start = start.to(self.device)
+        truth = truth.to(self.device)
+
+        #evaluate 
+        with torch.no_grad():
+            predictions = self.rollout(start,99)
+        predictions  = predictions * sd + mean
+        truth = truth * sd + mean
+
+        #compute error and average over 1 step
+        error = torch.linalg.norm(predictions - truth, dim=-1)/torch.linalg.norm(truth, dim=-1)
+        avg = error.mean(dim = 0)
+
+        self.network.train()
+        return avg 
 
 
