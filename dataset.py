@@ -112,11 +112,11 @@ class WindowedDataset(torch.utils.data.Dataset):
 
 
 #real-data
-d = dataset() 
-u = d.load_data()
-train, val, test = d.split_data(u, 0)
-train_n, val_n, test_n, mean, sd = normalization(train, val, test)
-ds = WindowedDataset(train_n, K = 2)
+# d = dataset() 
+# u = d.load_data()
+# train, val, test = d.split_data(u, 0)
+# train_n, val_n, test_n, mean, sd = normalization(train, val, test)
+# ds = WindowedDataset(train_n, K = 2)
 
 # print(len(ds))
 # print(ds[0][1].shape)
