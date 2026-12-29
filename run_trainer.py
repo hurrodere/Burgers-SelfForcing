@@ -19,7 +19,7 @@ from dataset import dataset
 
 
 cfg = {"training": 
-       {"epochs": 5,
+       {"epochs": 10,
         "batch_size": 8,
         "learning_rate": 1e-3,
         "optimizer": "adam"}}
@@ -49,5 +49,5 @@ t = trainer(tr_ds, v_ds, cfg, K=K, mode=mode,mean= mean, sd = sd)
 
 #run 
 start = time.time()           
-t.train(cfg["training"]["epochs"], run_name=f"{mode}_seed{seed}")
+t.train(cfg["training"]["epochs"], run_name=f"{mode}_e{cfg['training']['epochs']}_seed{seed}")
 print("seconds:", time.time() - start)   
