@@ -100,3 +100,5 @@ One dataset, 8 seeds, a constant learning rate, only K=5 for SF, and step 50 was
     Loads the best checkpoint of every run and saves each run's 99-step test error to results/.
 - `analyze_results.py`: 
     Loads those saved errors, prints the summary numbers and saves the error-versus-step plot.
+- `view_trajectories.py`:
+    Saves example trajectories from the dataset as PNG images. Written with Claude's help.
